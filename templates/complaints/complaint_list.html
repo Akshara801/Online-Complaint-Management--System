@@ -1,0 +1,111 @@
+{% extends 'complaints/base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "All Complaints" %}{% endblock %}
+
+{% block content %}
+<div class="card mt-4">
+    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+        <h4 class="mb-0">{% trans "Complaints List" %}</h4>
+        {% if user.role != 'Admin' %}
+        <a href="{% url 'submit_complaint' %}" class="btn btn-sm btn-light">{% trans "Raise Complaint" %}</a>
+        {% endif %}
+    </div>
+    <div class="card-body">
+        <!-- Search and Filter Form -->
+        <form method="get" class="row g-3 mb-4 bg-light p-3 rounded">
+            <div class="col-md-3">
+                <input type="text" name="q" class="form-control" placeholder="{% trans 'Search Keyword or ID' %}" value="{{ request.GET.q }}">
+            </div>
+            <div class="col-md-2">
+                <select name="status" class="form-select">
+                    <option value="">{% trans "All Statuses" %}</option>
+                    <option value="Open" {% if request.GET.status == 'Open' %}selected{% endif %}>{% trans "Open" %}</option>
+                    <option value="Pending" {% if request.GET.status == 'Pending' %}selected{% endif %}>{% trans "Pending" %}</option>
+                    <option value="In Progress" {% if request.GET.status == 'In Progress' %}selected{% endif %}>{% trans "In Progress" %}</option>
+                    <option value="Resolved" {% if request.GET.status == 'Resolved' %}selected{% endif %}>{% trans "Resolved" %}</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select name="category" class="form-select">
+                    <option value="">{% trans "All Categories" %}</option>
+                    <option value="Infrastructure Issues" {% if request.GET.category == 'Infrastructure Issues' %}selected{% endif %}>{% trans "Infrastructure Issues" %}</option>
+                    <option value="IT or Technical Issues" {% if request.GET.category == 'IT or Technical Issues' %}selected{% endif %}>{% trans "IT or Technical Issues" %}</option>
+                    <option value="College Hostel Issues" {% if request.GET.category == 'College Hostel Issues' %}selected{% endif %}>{% trans "College Hostel Issues" %}</option>
+                    <option value="Academic Issues" {% if request.GET.category == 'Academic Issues' %}selected{% endif %}>{% trans "Academic Issues" %}</option>
+                    <option value="Administrative Issues" {% if request.GET.category == 'Administrative Issues' %}selected{% endif %}>{% trans "Administrative Issues" %}</option>
+                    <option value="Library Issues" {% if request.GET.category == 'Library Issues' %}selected{% endif %}>{% trans "Library Issues" %}</option>
+                    <option value="Transport Issues" {% if request.GET.category == 'Transport Issues' %}selected{% endif %}>{% trans "Transport Issues" %}</option>
+                    <option value="Security Issues" {% if request.GET.category == 'Security Issues' %}selected{% endif %}>{% trans "Security Issues" %}</option>
+                    <option value="Other" {% if request.GET.category == 'Other' %}selected{% endif %}>{% trans "Other" %}</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="priority" class="form-select">
+                    <option value="">{% trans "All Priorities" %}</option>
+                    <option value="Low" {% if request.GET.priority == 'Low' %}selected{% endif %}>{% trans "Low" %}</option>
+                    <option value="Medium" {% if request.GET.priority == 'Medium' %}selected{% endif %}>{% trans "Medium" %}</option>
+                    <option value="High" {% if request.GET.priority == 'High' %}selected{% endif %}>{% trans "High" %}</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">{% trans "Filter" %}</button>
+            </div>
+        </form>
+
+        <!-- Complaints Table -->
+        {% if complaints %}
+        <div class="table-responsive">
+            <table class="table table-hover table-bordered">
+                <thead class="table-light">
+                    <tr>
+                        <th>{% trans "ID" %}</th>
+                        <th>{% trans "Title" %}</th>
+                        <th>{% trans "Category" %}</th>
+                        <th>{% trans "Priority" %}</th>
+                        <th>{% trans "Status" %}</th>
+                        <th>{% trans "Date" %}</th>
+                        <th>{% trans "Actions" %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in complaints %}
+                    <tr>
+                        <td>{{ c.complaint_id }}</td>
+                        <td>{{ c.title }}</td>
+                        <td>{{ c.get_category_display }}</td>
+                        <td>
+                            <span class="badge 
+                                {% if c.priority == 'Low' %}bg-info
+                                {% elif c.priority == 'Medium' %}bg-warning
+                                {% else %}bg-danger{% endif %}">
+                                {{ c.get_priority_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge 
+                                {% if c.status == 'Open' %}bg-warning
+                                {% elif c.status == 'Pending' %}bg-secondary
+                                {% elif c.status == 'In Progress' %}bg-primary
+                                {% else %}bg-success{% endif %}">
+                                {{ c.get_status_display }}
+                            </span>
+                        </td>
+                        <td>{{ c.created_at|date:"M d, Y" }}</td>
+                        <td>
+                            <a href="{% url 'complaint_detail' c.pk %}" class="btn btn-sm btn-info text-white">{% trans "View" %}</a>
+                            {% if user.role == 'Admin' %}
+                            <a href="{% url 'update_complaint' c.pk %}" class="btn btn-sm btn-primary">{% trans "Update" %}</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-info">{% trans "No complaints found matching your criteria." %}</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

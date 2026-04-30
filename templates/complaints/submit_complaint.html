@@ -1,0 +1,47 @@
+{% extends 'complaints/base.html' %}
+{% load crispy_forms_tags %}
+{% load i18n %}
+
+{% block title %}{% trans "Submit Complaint" %}{% endblock %}
+
+{% block content %}
+<div class="card mt-4">
+    <div class="card-header bg-primary text-white">
+        <h4>{% trans "Raise a New Complaint" %}</h4>
+    </div>
+    <div class="card-body">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form|crispy }}
+            <button type="submit" class="btn btn-success mt-3"><i class="fas fa-paper-plane"></i> {% trans "Submit Complaint" %}</button>
+            <a href="{% url 'dashboard' %}" class="btn btn-secondary mt-3">{% trans "Cancel" %}</a>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    $(document).ready(function() {
+        function toggleCustomCategory() {
+            var selected = $('#id_category').val();
+            if (selected === 'Other') {
+                $('#div_id_custom_category_name').show();
+                $('#id_custom_category_name').prop('required', true);
+            } else {
+                $('#div_id_custom_category_name').hide();
+                $('#id_custom_category_name').prop('required', false);
+                $('#id_custom_category_name').val('');
+            }
+        }
+
+        // Initial call
+        toggleCustomCategory();
+
+        // On change
+        $('#id_category').change(function() {
+            toggleCustomCategory();
+        });
+    });
+</script>
+{% endblock %}
